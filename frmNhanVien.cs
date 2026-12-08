@@ -14,7 +14,15 @@ namespace quan_ly_honda
     public partial class frmNhanVien : Form
     {
         int cheDo = 0;
+        public string Quyen { get; set; }
 
+        private bool LaQuanLy
+        {
+            get
+            {
+                return string.Equals(Quyen?.Trim(), "Quản lý", StringComparison.OrdinalIgnoreCase);
+            }
+        }
         public frmNhanVien()
         {
             InitializeComponent();
@@ -34,9 +42,9 @@ namespace quan_ly_honda
                     conn.Open();
 
                     string sql = @"SELECT MaNV, TenNV, GioiTinh,
-                                  NgaySinh, SDT, DiaChi, ChucVu
-                           FROM dbo.NHANVIEN
-                           ORDER BY MaNV";
+                      NgaySinh, SDT, DiaChi, ChucVu
+               FROM dbo.NHANVIEN
+               ORDER BY TRY_CONVERT(BIGINT, SUBSTRING(MaNV, 3, 8)), MaNV";
 
                     using (SqlDataAdapter da =
                         new SqlDataAdapter(sql, conn))
@@ -93,9 +101,12 @@ namespace quan_ly_honda
             txtSDT.Clear();
             txtDiaChi.Clear();
 
-            rdoNam.Checked = true;
+            rdoNam.Checked = false;
+            rdoNu.Checked = false;
 
+            dtpNgaySinh.ShowCheckBox = true;
             dtpNgaySinh.Value = DateTime.Today;
+            dtpNgaySinh.Checked = false;
 
             cboChucVu.SelectedIndex = -1;
             cboChucVu.Text = "";
@@ -105,7 +116,9 @@ namespace quan_ly_honda
         }
         private void KhoaNhapLieu(bool khoa)
         {
-            txtMaNV.ReadOnly = khoa;
+            khoa = khoa || !LaQuanLy;
+
+            txtMaNV.ReadOnly = true;
             txtTenNV.ReadOnly = khoa;
             txtSDT.ReadOnly = khoa;
             txtDiaChi.ReadOnly = khoa;
@@ -115,37 +128,41 @@ namespace quan_ly_honda
             dtpNgaySinh.Enabled = !khoa;
             cboChucVu.Enabled = !khoa;
 
-            btnLuu.Enabled = !khoa;
+            btnLuu.Enabled = !khoa && LaQuanLy;
 
-            btnThem.Enabled = khoa;
-            btnSua.Enabled = khoa;
-            btnXoa.Enabled = khoa;
+            btnThem.Enabled = khoa && LaQuanLy;
+            btnSua.Enabled = khoa && LaQuanLy;
+            btnXoa.Enabled = khoa && LaQuanLy;
 
             dgvNhanVien.Enabled = khoa;
+            btnThoat.Enabled = true;
         }
+        private bool KiemTraQuyen()
+{
+    if (!LaQuanLy)
+    {
+        MessageBox.Show("Bạn không có quyền thực hiện chức năng này!",
+            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return false;
+    }
+
+    return true;
+}
 
         private void dgvNhanVien_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 ||
-        e.RowIndex >= dgvNhanVien.Rows.Count ||
-        cheDo != 0)
-            {
+            if (e.RowIndex < 0 || e.RowIndex >= dgvNhanVien.Rows.Count || cheDo != 0)
                 return;
-            }
 
-            DataGridViewRow row =
-                dgvNhanVien.Rows[e.RowIndex];
+            DataGridViewRow row = dgvNhanVien.Rows[e.RowIndex];
 
-            if (row.IsNewRow)
-                return;
+            if (row.IsNewRow) return;
 
             DataRowView r = row.DataBoundItem as DataRowView;
 
-            if (r == null)
-                return;
+            if (r == null) return;
 
             txtMaNV.Text = r["MaNV"].ToString();
-
             txtTenNV.Text = r["TenNV"].ToString();
 
             string gt = r["GioiTinh"].ToString();
@@ -153,31 +170,67 @@ namespace quan_ly_honda
             rdoNam.Checked = gt == "Nam";
             rdoNu.Checked = gt == "Nữ";
 
-            dtpNgaySinh.Value =
-                Convert.ToDateTime(r["NgaySinh"]);
+            if (r["NgaySinh"] == DBNull.Value)
+            {
+                dtpNgaySinh.Value = DateTime.Today;
+                dtpNgaySinh.Checked = false;
+            }
+            else
+            {
+                dtpNgaySinh.Value = Convert.ToDateTime(r["NgaySinh"]);
+                dtpNgaySinh.Checked = true;
+            }
 
             txtSDT.Text = r["SDT"].ToString();
-
             txtDiaChi.Text = r["DiaChi"].ToString();
-
             cboChucVu.Text = r["ChucVu"].ToString();
 
             txtMaNV.ReadOnly = true;
         }
+        private string TaoMaNV()
+        {
+            using (SqlConnection conn = KetNoi.GetConnection())
+            {
+                conn.Open();
 
+                using (SqlCommand cmd = new SqlCommand("dbo.usp_TaoMaNV", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    SqlParameter pMaNV = cmd.Parameters.Add("@MaNV", SqlDbType.VarChar, 10);
+                    pMaNV.Direction = ParameterDirection.Output;
+
+                    cmd.ExecuteNonQuery();
+
+                    return pMaNV.Value.ToString();
+                }
+            }
+        }
         private void btnThem_Click(object sender, EventArgs e)
         {
-            cheDo = 1;
+            if (!KiemTraQuyen()) return;
 
-            LamMoi();
+            try
+            {
+                string maNV = TaoMaNV();
 
-            KhoaNhapLieu(false);
+                cheDo = 1;
 
-            txtMaNV.Focus();
+                LamMoi();
+                KhoaNhapLieu(false);
+
+                txtMaNV.Text = maNV;
+                txtTenNV.Focus();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("Lỗi tạo mã nhân viên: " + ex.Message);
+            }
         }
 
         private void btnSua_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
             if (cheDo != 0 || txtMaNV.Text == "")
             {
                 MessageBox.Show("Vui lòng chọn nhân viên cần sửa!");
@@ -194,11 +247,9 @@ namespace quan_ly_honda
         }
         private bool KiemTraDuLieu()
         {
-            if (string.IsNullOrWhiteSpace(txtMaNV.Text) ||
-                string.IsNullOrWhiteSpace(txtTenNV.Text))
+            if (string.IsNullOrWhiteSpace(txtMaNV.Text) || string.IsNullOrWhiteSpace(txtTenNV.Text))
             {
-                MessageBox.Show(
-                    "Vui lòng nhập mã và tên nhân viên!");
+                MessageBox.Show("Vui lòng nhập đầy đủ thông tin nhân viên!");
                 return false;
             }
 
@@ -208,26 +259,29 @@ namespace quan_ly_honda
                 return false;
             }
 
+            if (!dtpNgaySinh.Checked)
+            {
+                MessageBox.Show("Vui lòng chọn ngày sinh!");
+                return false;
+            }
+
+            if (dtpNgaySinh.Value.Date > DateTime.Today)
+            {
+                MessageBox.Show("Ngày sinh không được lớn hơn ngày hiện tại!");
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(cboChucVu.Text))
             {
                 MessageBox.Show("Vui lòng chọn chức vụ!");
                 return false;
             }
 
-            if (dtpNgaySinh.Value.Date > DateTime.Today)
-            {
-                MessageBox.Show(
-                    "Ngày sinh không được lớn hơn ngày hiện tại!");
-                return false;
-            }
-
             string sdt = txtSDT.Text.Trim();
 
-            if (sdt != "" &&
-                !sdt.All(c => c >= '0' && c <= '9'))
+            if (sdt != "" && !sdt.All(c => c >= '0' && c <= '9'))
             {
-                MessageBox.Show(
-                    "Số điện thoại chỉ được chứa chữ số!");
+                MessageBox.Show("Số điện thoại chỉ được chứa chữ số!");
                 return false;
             }
 
@@ -237,8 +291,7 @@ namespace quan_ly_honda
                 txtDiaChi.Text.Trim().Length > 200 ||
                 cboChucVu.Text.Trim().Length > 50)
             {
-                MessageBox.Show(
-                    "Thông tin nhập vượt quá độ dài cho phép!");
+                MessageBox.Show("Thông tin nhập vượt quá độ dài cho phép!");
                 return false;
             }
 
@@ -247,6 +300,8 @@ namespace quan_ly_honda
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
+
             if (cheDo != 1 && cheDo != 2)
             {
                 MessageBox.Show("Vui lòng chọn Thêm hoặc Sửa!");
@@ -277,14 +332,33 @@ namespace quan_ly_honda
                     }
                     else
                     {
-                        sql = @"UPDATE dbo.NHANVIEN
-                        SET TenNV = @TenNV,
-                            GioiTinh = @GioiTinh,
-                            NgaySinh = @NgaySinh,
-                            SDT = @SDT,
-                            DiaChi = @DiaChi,
-                            ChucVu = @ChucVu
-                        WHERE MaNV = @MaNV";
+                        sql = @"SET XACT_ABORT ON;
+
+        BEGIN TRY
+            BEGIN TRANSACTION;
+
+            UPDATE dbo.NHANVIEN
+            SET TenNV = @TenNV,
+                GioiTinh = @GioiTinh,
+                NgaySinh = @NgaySinh,
+                SDT = @SDT,
+                DiaChi = @DiaChi,
+                ChucVu = @ChucVu
+            WHERE MaNV = @MaNV;
+
+            IF @@ROWCOUNT = 0
+                THROW 50002, N'Không tìm thấy nhân viên!', 1;
+
+            UPDATE dbo.TAIKHOAN
+            SET HoTen = @TenNV
+            WHERE MaNV = @MaNV;
+
+            COMMIT TRANSACTION;
+        END TRY
+        BEGIN CATCH
+            IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH;";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
@@ -358,6 +432,7 @@ namespace quan_ly_honda
 
         private void btnXoa_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyen()) return;
             if (cheDo != 0 ||
        string.IsNullOrWhiteSpace(txtMaNV.Text))
             {

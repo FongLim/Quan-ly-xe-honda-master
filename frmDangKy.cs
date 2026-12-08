@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
 namespace quan_ly_honda
 {
     public partial class frmDangKy : Form
@@ -21,9 +20,9 @@ namespace quan_ly_honda
         private void btnDangKy_Click(object sender, EventArgs e)
         {
             if (txtHoTen.Text.Trim() == "" ||
-        txtTaiKhoan.Text.Trim() == "" ||
-        txtMatKhau.Text == "" ||
-        txtXacNhanMatKhau.Text == "")
+                txtTaiKhoan.Text.Trim() == "" ||
+                txtMatKhau.Text == "" ||
+                txtXacNhanMatKhau.Text == "")
             {
                 MessageBox.Show("Vui lòng nhập đầy đủ thông tin!");
                 return;
@@ -53,64 +52,51 @@ namespace quan_ly_honda
                 {
                     conn.Open();
 
-                    string sql = @"INSERT INTO TAIKHOAN
-               (TenDangNhap, HoTen, MatKhau, Quyen)
-               VALUES
-               (@TenDangNhap, @HoTen, @MatKhau, @Quyen)";
+                    using (SqlCommand cmd = new SqlCommand("dbo.usp_DangKyTaiKhoan", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    SqlCommand cmd = new SqlCommand(sql, conn);
+                        cmd.Parameters.Add("@TenDangNhap", SqlDbType.VarChar, 50).Value = txtTaiKhoan.Text.Trim();
 
-                    cmd.Parameters.Add("@TenDangNhap",
-                        SqlDbType.VarChar, 50).Value = txtTaiKhoan.Text.Trim();
+                        cmd.Parameters.Add("@HoTen", SqlDbType.NVarChar, 100).Value = txtHoTen.Text.Trim();
 
-                    cmd.Parameters.Add("@HoTen",
-                        SqlDbType.NVarChar, 100).Value = txtHoTen.Text.Trim();
+                        cmd.Parameters.Add("@MatKhau", SqlDbType.VarChar, 256).Value = XuLyMatKhau.BamMatKhau(txtMatKhau.Text);
 
-                    cmd.Parameters.Add("@MatKhau",
-                        SqlDbType.VarChar, 256).Value =
-                        XuLyMatKhau.BamMatKhau(txtMatKhau.Text);
+                        SqlParameter pMaNV = cmd.Parameters.Add("@MaNV", SqlDbType.VarChar, 10);
+                        pMaNV.Direction = ParameterDirection.Output;
 
-                    cmd.Parameters.Add("@Quyen",
-                        SqlDbType.NVarChar, 20).Value = "Nhân viên";
+                        cmd.ExecuteNonQuery();
 
-                    cmd.ExecuteNonQuery();
+                        string maNV = pMaNV.Value.ToString();
 
-                    MessageBox.Show("Đăng ký thành công!");
+                        MessageBox.Show("Đăng ký thành công!\nMã nhân viên: " + maNV);
 
-                    this.Close();
+                        this.Close();
+                    }
                 }
             }
             catch (SqlException ex)
             {
-                if (ex.Number == 2627 || ex.Number == 2601)
+                if (ex.Number == 50001)
                 {
                     MessageBox.Show("Tài khoản đã tồn tại!");
                 }
                 else
                 {
-                    MessageBox.Show(ex.Message);
+                    MessageBox.Show("Lỗi đăng ký: " + ex.Message);
                 }
             }
         }
 
         private void chkHienThiMatKhau_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkHienThiMatKhau.Checked == true)
-            {
-                txtMatKhau.UseSystemPasswordChar = false;
-                txtXacNhanMatKhau.UseSystemPasswordChar = false;
-            }
-            else
-            {
-                txtMatKhau.UseSystemPasswordChar = true;
-                txtXacNhanMatKhau.UseSystemPasswordChar = true;
-            }
+            txtMatKhau.UseSystemPasswordChar = !chkHienThiMatKhau.Checked;
+            txtXacNhanMatKhau.UseSystemPasswordChar = !chkHienThiMatKhau.Checked;
         }
 
         private void btnQuayLai_Click(object sender, EventArgs e)
         {
             this.Close();
-
         }
 
         private void txtHoTen_TextChanged(object sender, EventArgs e)

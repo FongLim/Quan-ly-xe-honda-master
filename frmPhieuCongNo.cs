@@ -424,8 +424,16 @@ namespace quan_ly_honda
         // laThanhToan = true: dòng khách đã trả. false: dòng phát sinh nợ
         private void ThemGiaoDich(string noiDung, decimal soTien, DateTime ngay, string ghiChu, bool laThanhToan)
         {
-            int idx = dgvChiTiet.Rows.Add(null, noiDung, soTien, ngay, ghiChu);
-            dgvChiTiet.Rows[idx].Tag = laThanhToan;
+            int idx = dgvChiTiet.Rows.Add();
+            DataGridViewRow row = dgvChiTiet.Rows[idx];
+
+            row.Cells["colSTT"].Value = (idx + 1).ToString();
+            row.Cells["colNoiDung"].Value = noiDung;
+            row.Cells["colSoTien"].Value = soTien;
+            row.Cells["colNgayPhatSinh"].Value = ngay;
+            row.Cells["colGhiChu"].Value = ghiChu;
+
+            row.Tag = laThanhToan;
             TinhCongNo();
         }
 
@@ -460,9 +468,9 @@ namespace quan_ly_honda
         private void dgvChiTiet_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex >= 0 && e.ColumnIndex == colSTT.Index
-                && !dgvChiTiet.Rows[e.RowIndex].IsNewRow)
+        && !dgvChiTiet.Rows[e.RowIndex].IsNewRow)
             {
-                e.Value = e.RowIndex + 1;
+                e.Value = (e.RowIndex + 1).ToString();
                 e.FormattingApplied = true;
             }
         }

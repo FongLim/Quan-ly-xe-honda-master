@@ -57,10 +57,10 @@
                                     txtSDT.Text = rd["SDT"].ToString();
                                     txtDiaChi.Text = rd["DiaChi"].ToString();
 
-                                    lblHoTen.Text = txtHoTen.Text;
-                                    lblTenDangNhap.Text = txtTenDangNhap.Text;
-                                    lblQuyen.Text = txtQuyen.Text;
-                                }
+                                lblHoTenAvatar.Text = txtHoTen.Text;
+                                lblTenDangNhapAvatar.Text = txtTenDangNhap.Text;
+                                lblQuyenAvatar.Text = txtQuyen.Text;
+                            }
                                 else
                                 {
                                     MessageBox.Show("Không tìm thấy thông tin tài khoản!");

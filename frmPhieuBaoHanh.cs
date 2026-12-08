@@ -73,7 +73,11 @@ namespace quan_ly_honda
 
             dgvChiTiet.CellValueChanged += (s, e) => TinhTongChiPhi();
             dgvChiTiet.RowsRemoved += (s, e) => TinhTongChiPhi();
-            dgvChiTiet.DataError += (s, e) => e.ThrowException = false;
+            dgvChiTiet.DataError += (s, e) =>
+            {
+                System.Diagnostics.Debug.WriteLine("Lỗi DataGridView: " + e.Exception?.Message);
+                e.ThrowException = false;
+            };
 
             btnLuu.Click -= btnLuu_Click;
             btnLuu.Click += btnLuu_Click;
@@ -341,15 +345,20 @@ namespace quan_ly_honda
             string sql = @"SELECT COUNT(*)
                    FROM dbo.HOADON h
                    JOIN dbo.CHITIETHOADON ct ON h.MaHD = ct.MaHD
+                   JOIN dbo.XE x ON ct.MaXe = x.MaXe
                    WHERE h.MaKH = @MaKH
                    AND ct.MaXe = @MaXe
-                   AND h.NgayLap = @NgayMua";
+                   AND CAST(h.NgayLap AS DATE) = @NgayMua
+                   AND x.SoKhung = @SoKhung
+                   AND x.SoMay = @SoMay";
 
             using (SqlCommand cmd = new SqlCommand(sql, conn, tran))
             {
                 cmd.Parameters.Add("@MaKH", SqlDbType.VarChar, 10).Value = kh.Ma;
                 cmd.Parameters.Add("@MaXe", SqlDbType.VarChar, 10).Value = xe.Ma;
                 cmd.Parameters.Add("@NgayMua", SqlDbType.Date).Value = dtpNgayMua.Value.Date;
+                cmd.Parameters.Add("@SoKhung", SqlDbType.VarChar, 50).Value = txtSoKhung.Text.Trim();
+                cmd.Parameters.Add("@SoMay", SqlDbType.VarChar, 50).Value = txtSoMay.Text.Trim();
 
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
             }
@@ -411,9 +420,9 @@ namespace quan_ly_honda
         private void dgvChiTiet_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex >= 0 && e.ColumnIndex == colSTT.Index
-                && !dgvChiTiet.Rows[e.RowIndex].IsNewRow)
+        && !dgvChiTiet.Rows[e.RowIndex].IsNewRow)
             {
-                e.Value = e.RowIndex + 1;
+                e.Value = (e.RowIndex + 1).ToString();
                 e.FormattingApplied = true;
             }
         }
@@ -428,12 +437,17 @@ namespace quan_ly_honda
         private int DemHangMuc()
         {
             int dem = 0;
+
             foreach (DataGridViewRow r in dgvChiTiet.Rows)
             {
                 if (r.IsNewRow) continue;
-                object v = r.Cells["colHangMuc"].Value;
-                if (v != null && v.ToString() != "") dem++;
+
+                string hangMuc = Convert.ToString(r.Cells["colHangMuc"].Value).Trim();
+
+                if (!string.IsNullOrWhiteSpace(hangMuc))
+                    dem++;
             }
+
             return dem;
         }
         private void btnIn_Click(object sender, EventArgs e)
@@ -571,6 +585,11 @@ namespace quan_ly_honda
                 if (!colHangMuc.Items.Contains(hangMuc))
                 {
                     MessageBox.Show("Vui lòng chọn hạng mục bảo hành ở dòng " + (r.Index + 1));
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(moTa))
+                {
+                    MessageBox.Show("Vui lòng nhập mô tả lỗi ở dòng " + (r.Index + 1));
                     return false;
                 }
 

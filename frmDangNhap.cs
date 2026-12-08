@@ -23,104 +23,106 @@ namespace Quan_ly_xe_honda
 
         private void btnDangNhap_Click(object sender, EventArgs e)
         {
-            if (tmrDangNhap.Enabled)
             {
-                return;
-            }
+                if (tmrDangNhap.Enabled)
+                    return;
 
-            if (txtTaiKhoan.Text.Trim() == "" ||
-                txtMatKhau.Text == "")
-            {
-                MessageBox.Show("Vui lòng nhập đầy đủ thông tin!");
-                return;
-            }
-
-            if (txtTaiKhoan.Text.Trim().Length > 50)
-            {
-                MessageBox.Show(
-                    "Tên đăng nhập không được vượt quá 50 ký tự!");
-                return;
-            }
-
-            try
-            {
-                string matKhauDaLuu;
-
-                using (SqlConnection conn = KetNoi.GetConnection())
+                if (txtTaiKhoan.Text.Trim() == "" || txtMatKhau.Text == "")
                 {
-                    conn.Open();
+                    MessageBox.Show("Vui lòng nhập đầy đủ thông tin!");
+                    return;
+                }
 
-                    string sql = @"SELECT MatKhau FROM TAIKHOAN
+                if (txtTaiKhoan.Text.Trim().Length > 50)
+                {
+                    MessageBox.Show("Tên đăng nhập không được vượt quá 50 ký tự!");
+                    return;
+                }
+
+                try
+                {
+                    string matKhauDaLuu = null;
+                    string quyen = "";
+
+                    using (SqlConnection conn = KetNoi.GetConnection())
+                    {
+                        conn.Open();
+
+                        string sql = @"SELECT MatKhau, Quyen FROM dbo.TAIKHOAN
                            WHERE TenDangNhap = @TenDangNhap";
 
-                    SqlCommand cmd = new SqlCommand(sql, conn);
-
-                    cmd.Parameters.Add("@TenDangNhap",
-     SqlDbType.VarChar, 50).Value = txtTaiKhoan.Text.Trim();
-
-                    matKhauDaLuu = cmd.ExecuteScalar() as string;
-                }
-
-                if (matKhauDaLuu != null &&
-                    XuLyMatKhau.KiemTra(txtMatKhau.Text, matKhauDaLuu))
-                {
-                    soLanSai = 0;
-
-                    lblThongBao.Visible = false;
-
-                    MessageBox.Show("Đăng nhập thành công!");
-
-                    using (frmHome f = new frmHome())
-                    {
-                        f.TenDangNhap = txtTaiKhoan.Text.Trim();
-
-                        this.Hide();
-
-                        try
+                        using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
-                            f.ShowDialog();
-                        }
-                        finally
-                        {
-                            txtMatKhau.Clear();
-                            this.Show();
+                            cmd.Parameters.Add("@TenDangNhap", SqlDbType.VarChar, 50).Value =
+                                txtTaiKhoan.Text.Trim();
+
+                            using (SqlDataReader rd = cmd.ExecuteReader())
+                            {
+                                if (rd.Read())
+                                {
+                                    matKhauDaLuu = rd["MatKhau"].ToString();
+                                    quyen = rd["Quyen"].ToString().Trim();
+                                }
+                            }
                         }
                     }
-                }
-                else
-                {
-                    soLanSai++;
 
-                    txtMatKhau.Clear();
-
-                    if (soLanSai >= 5)
+                    if (matKhauDaLuu != null &&
+                        XuLyMatKhau.KiemTra(txtMatKhau.Text, matKhauDaLuu))
                     {
-                        thoiGianCho = 30;
+                        soLanSai = 0;
+                        lblThongBao.Visible = false;
 
-                        btnDangNhap.Enabled = false;
-                        txtTaiKhoan.Enabled = false;
-                        txtMatKhau.Enabled = false;
-                        lnkDangKy.Enabled = false;
+                        MessageBox.Show("Đăng nhập thành công!");
 
-                        lblThongBao.Visible = true;
+                        using (frmHome f = new frmHome())
+                        {
+                            f.TenDangNhap = txtTaiKhoan.Text.Trim();
+                            f.Quyen = quyen;
 
-                        lblThongBao.Text =
-                            "Vui lòng chờ 30 giây để đăng nhập lại!";
+                            this.Hide();
 
-                        tmrDangNhap.Start();
+                            try
+                            {
+                                f.ShowDialog();
+                            }
+                            finally
+                            {
+                                txtMatKhau.Clear();
+                                this.Show();
+                            }
+                        }
                     }
                     else
                     {
-                        MessageBox.Show(
-                            "Sai tài khoản hoặc mật khẩu!");
+                        soLanSai++;
+                        txtMatKhau.Clear();
 
-                        txtMatKhau.Focus();
+                        if (soLanSai >= 5)
+                        {
+                            thoiGianCho = 30;
+
+                            btnDangNhap.Enabled = false;
+                            txtTaiKhoan.Enabled = false;
+                            txtMatKhau.Enabled = false;
+                            lnkDangKy.Enabled = false;
+
+                            lblThongBao.Visible = true;
+                            lblThongBao.Text = "Vui lòng chờ 30 giây để đăng nhập lại!";
+
+                            tmrDangNhap.Start();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Sai tài khoản hoặc mật khẩu!");
+                            txtMatKhau.Focus();
+                        }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi đăng nhập: " + ex.Message);
+                }
             }
         }
 

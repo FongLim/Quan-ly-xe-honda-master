@@ -15,7 +15,7 @@ namespace quan_ly_honda
     {
         private Form formHienTai = null;
         public string TenDangNhap { get; set; }
-
+        public string Quyen { get; set; }
         public frmHome()
         {
             InitializeComponent();
@@ -51,7 +51,9 @@ namespace quan_ly_honda
 
         private void mnuNhanVien_Click(object sender, EventArgs e)
         {
-            MoFormCon(new frmNhanVien());
+            frmNhanVien f = new frmNhanVien();
+            f.Quyen = Quyen;
+            MoFormCon(f); ;
         }
 
         private void btnLoaiXe_Click(object sender, EventArgs e)
@@ -299,7 +301,9 @@ namespace quan_ly_honda
 
         private void btnNhanVien_Click(object sender, EventArgs e)
         {
-            MoFormCon(new frmNhanVien());
+            frmNhanVien f = new frmNhanVien();
+            f.Quyen = Quyen;
+            MoFormCon(f); ;
         }
 
         private void btnKhachHang_Click_1(object sender, EventArgs e)

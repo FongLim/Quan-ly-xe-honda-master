@@ -31,9 +31,9 @@
             this.pnlTieuDe = new System.Windows.Forms.Panel();
             this.lblTieuDe = new System.Windows.Forms.Label();
             this.pnlDaiDien = new System.Windows.Forms.Panel();
-            this.lblQuyenDaiDien = new System.Windows.Forms.Label();
-            this.lblTaiKhoanDaiDien = new System.Windows.Forms.Label();
-            this.lblTenDaiDien = new System.Windows.Forms.Label();
+            this.lblQuyenAvatar = new System.Windows.Forms.Label();
+            this.lblTenDangNhapAvatar = new System.Windows.Forms.Label();
+            this.lblHoTenAvatar = new System.Windows.Forms.Label();
             this.picDaiDien = new System.Windows.Forms.PictureBox();
             this.grpThongTinCaNhan = new System.Windows.Forms.GroupBox();
             this.txtDiaChi = new System.Windows.Forms.TextBox();
@@ -83,49 +83,49 @@
             // pnlDaiDien
             // 
             this.pnlDaiDien.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.pnlDaiDien.Controls.Add(this.lblQuyenDaiDien);
-            this.pnlDaiDien.Controls.Add(this.lblTaiKhoanDaiDien);
-            this.pnlDaiDien.Controls.Add(this.lblTenDaiDien);
+            this.pnlDaiDien.Controls.Add(this.lblQuyenAvatar);
+            this.pnlDaiDien.Controls.Add(this.lblTenDangNhapAvatar);
+            this.pnlDaiDien.Controls.Add(this.lblHoTenAvatar);
             this.pnlDaiDien.Controls.Add(this.picDaiDien);
             this.pnlDaiDien.Location = new System.Drawing.Point(20, 80);
             this.pnlDaiDien.Name = "pnlDaiDien";
             this.pnlDaiDien.Size = new System.Drawing.Size(225, 345);
             this.pnlDaiDien.TabIndex = 1;
             // 
-            // lblQuyenDaiDien
+            // lblQuyenAvatar
             // 
-            this.lblQuyenDaiDien.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(242)))), ((int)(((byte)(227)))));
-            this.lblQuyenDaiDien.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblQuyenDaiDien.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(135)))), ((int)(((byte)(84)))));
-            this.lblQuyenDaiDien.Location = new System.Drawing.Point(42, 235);
-            this.lblQuyenDaiDien.Name = "lblQuyenDaiDien";
-            this.lblQuyenDaiDien.Size = new System.Drawing.Size(140, 35);
-            this.lblQuyenDaiDien.TabIndex = 3;
-            this.lblQuyenDaiDien.Text = "Quản lý";
-            this.lblQuyenDaiDien.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblQuyenAvatar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(242)))), ((int)(((byte)(227)))));
+            this.lblQuyenAvatar.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblQuyenAvatar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(135)))), ((int)(((byte)(84)))));
+            this.lblQuyenAvatar.Location = new System.Drawing.Point(42, 235);
+            this.lblQuyenAvatar.Name = "lblQuyenAvatar";
+            this.lblQuyenAvatar.Size = new System.Drawing.Size(140, 35);
+            this.lblQuyenAvatar.TabIndex = 3;
+            this.lblQuyenAvatar.Text = "Quản lý";
+            this.lblQuyenAvatar.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // lblTaiKhoanDaiDien
+            // lblTenDangNhapAvatar
             // 
-            this.lblTaiKhoanDaiDien.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTaiKhoanDaiDien.ForeColor = System.Drawing.Color.DimGray;
-            this.lblTaiKhoanDaiDien.Location = new System.Drawing.Point(0, 190);
-            this.lblTaiKhoanDaiDien.Name = "lblTaiKhoanDaiDien";
-            this.lblTaiKhoanDaiDien.Size = new System.Drawing.Size(225, 30);
-            this.lblTaiKhoanDaiDien.TabIndex = 2;
-            this.lblTaiKhoanDaiDien.Text = "admin";
-            this.lblTaiKhoanDaiDien.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblTenDangNhapAvatar.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTenDangNhapAvatar.ForeColor = System.Drawing.Color.DimGray;
+            this.lblTenDangNhapAvatar.Location = new System.Drawing.Point(0, 190);
+            this.lblTenDangNhapAvatar.Name = "lblTenDangNhapAvatar";
+            this.lblTenDangNhapAvatar.Size = new System.Drawing.Size(225, 30);
+            this.lblTenDangNhapAvatar.TabIndex = 2;
+            this.lblTenDangNhapAvatar.Text = "admin";
+            this.lblTenDangNhapAvatar.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // lblTenDaiDien
+            // lblHoTenAvatar
             // 
-            this.lblTenDaiDien.BackColor = System.Drawing.Color.Transparent;
-            this.lblTenDaiDien.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTenDaiDien.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(16)))), ((int)(((byte)(37)))));
-            this.lblTenDaiDien.Location = new System.Drawing.Point(0, 150);
-            this.lblTenDaiDien.Name = "lblTenDaiDien";
-            this.lblTenDaiDien.Size = new System.Drawing.Size(225, 40);
-            this.lblTenDaiDien.TabIndex = 1;
-            this.lblTenDaiDien.Text = "Nguyễn Văn An";
-            this.lblTenDaiDien.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblHoTenAvatar.BackColor = System.Drawing.Color.Transparent;
+            this.lblHoTenAvatar.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblHoTenAvatar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(16)))), ((int)(((byte)(37)))));
+            this.lblHoTenAvatar.Location = new System.Drawing.Point(0, 150);
+            this.lblHoTenAvatar.Name = "lblHoTenAvatar";
+            this.lblHoTenAvatar.Size = new System.Drawing.Size(225, 40);
+            this.lblHoTenAvatar.TabIndex = 1;
+            this.lblHoTenAvatar.Text = "Nguyễn Văn An";
+            this.lblHoTenAvatar.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // picDaiDien
             // 
@@ -391,9 +391,9 @@
         private System.Windows.Forms.Label lblTieuDe;
         private System.Windows.Forms.Panel pnlDaiDien;
         private System.Windows.Forms.PictureBox picDaiDien;
-        private System.Windows.Forms.Label lblTaiKhoanDaiDien;
-        private System.Windows.Forms.Label lblTenDaiDien;
-        private System.Windows.Forms.Label lblQuyenDaiDien;
+        private System.Windows.Forms.Label lblTenDangNhapAvatar;
+        private System.Windows.Forms.Label lblHoTenAvatar;
+        private System.Windows.Forms.Label lblQuyenAvatar;
         private System.Windows.Forms.GroupBox grpThongTinCaNhan;
         private System.Windows.Forms.Label lblDiaChi;
         private System.Windows.Forms.Label lblSDT;
